@@ -30,16 +30,17 @@ class HelpListPage extends StatelessWidget {
               const Text(
                 'Daftar Permintaan Bantuan',
                 style: TextStyle(
-                  fontSize: 21,
+                  fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textDark,
+                  height: 1.25,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 '${requests.length} permintaan dari warga sekitar',
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 16,
                   color: AppColors.textMuted,
                 ),
               ),

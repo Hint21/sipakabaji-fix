@@ -87,6 +87,8 @@ class _RequestFormPageState extends State<RequestFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    const fieldStyle = TextStyle(fontSize: 17, color: AppColors.textDark);
+
     return Scaffold(
       appBar: const SipakabajiAppBar(title: 'Ajukan Bantuan'),
       body: SingleChildScrollView(
@@ -99,9 +101,10 @@ class _RequestFormPageState extends State<RequestFormPage> {
               const Text(
                 'Ceritakan kebutuhan Anda',
                 style: TextStyle(
-                  fontSize: 21,
+                  fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textDark,
+                  height: 1.25,
                 ),
               ),
               const SizedBox(height: 6),
@@ -109,7 +112,7 @@ class _RequestFormPageState extends State<RequestFormPage> {
                 'Isi data di bawah ini. Permintaan Anda akan langsung terlihat '
                 'oleh warga sekitar.',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 16,
                   color: AppColors.textMuted,
                   height: 1.45,
                 ),
@@ -119,18 +122,20 @@ class _RequestFormPageState extends State<RequestFormPage> {
               const _FieldLabel('Nama Kebutuhan'),
               TextFormField(
                 controller: _titleController,
+                style: fieldStyle,
                 textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
                   hintText: 'Contoh: Butuh kursi roda',
                 ),
                 validator: (value) {
-                  final text = value?.trim() ?? '';
-                  if (text.isEmpty) return 'Nama kebutuhan wajib diisi.';
-                  if (text.length < 5) return 'Minimal 5 karakter.';
+                  if ((value?.trim() ?? '').isEmpty) {
+                    return 'Nama kebutuhan wajib diisi.';
+                  }
                   return null;
                 },
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
               const _FieldLabel('Jenis Bantuan'),
               Row(
@@ -152,42 +157,45 @@ class _RequestFormPageState extends State<RequestFormPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
-              const _FieldLabel('Deskripsi Kebutuhan'),
+              const _FieldLabel('Deskripsi Kebutuhan (boleh dikosongkan)'),
               TextFormField(
                 controller: _descriptionController,
-                maxLines: 4,
+                style: fieldStyle,
+                keyboardType: TextInputType.multiline,
                 textInputAction: TextInputAction.newline,
+                textCapitalization: TextCapitalization.sentences,
+                minLines: 3,
+                maxLines: 5,
                 decoration: const InputDecoration(
                   hintText:
-                      'Jelaskan kebutuhan, jumlah, atau waktu yang diinginkan',
+                      'Contoh: Saya butuh ditemani kontrol ke rumah sakit '
+                      'hari Kamis pagi',
+                  helperText: 'Boleh dikosongkan jika belum ingin menjelaskan.',
+                  helperMaxLines: 2,
                 ),
-                validator: (value) {
-                  final text = value?.trim() ?? '';
-                  if (text.isEmpty) return 'Deskripsi kebutuhan wajib diisi.';
-                  if (text.length < 10) {
-                    return 'Ceritakan sedikit lebih detail (minimal 10 karakter).';
-                  }
-                  return null;
-                },
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
               const _FieldLabel('Lokasi'),
               TextFormField(
                 controller: _locationController,
+                style: fieldStyle,
                 textInputAction: TextInputAction.done,
+                textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
                   hintText: 'Contoh: Jl. Tamalanrea Raya, Makassar',
                   prefixIcon: Icon(
                     Icons.place_outlined,
                     color: AppColors.textMuted,
+                    size: 24,
                   ),
                 ),
                 validator: (value) {
-                  final text = value?.trim() ?? '';
-                  if (text.isEmpty) return 'Lokasi wajib diisi.';
+                  if ((value?.trim() ?? '').isEmpty) {
+                    return 'Lokasi wajib diisi.';
+                  }
                   return null;
                 },
               ),
@@ -197,15 +205,16 @@ class _RequestFormPageState extends State<RequestFormPage> {
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: _submit,
-                  icon: const Icon(Icons.send_rounded),
+                  icon: const Icon(Icons.send_rounded, size: 24),
                   label: const Text('Kirim Permintaan'),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               const Center(
                 child: Text(
                   'Data tersimpan di perangkat ini (data contoh).',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 14, color: AppColors.textMuted),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ],
@@ -228,16 +237,18 @@ class _FieldLabel extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(
-          fontSize: 14,
+          fontSize: 16,
           fontWeight: FontWeight.w700,
           color: AppColors.textDark,
+          height: 1.3,
         ),
       ),
     );
   }
 }
 
-/// Pilihan jenis bantuan yang besar dan mudah ditekan.
+/// Tombol pilihan jenis bantuan yang besar dan mudah ditekan.
+/// Pilihan aktif berwarna hijau tua dengan ikon centang putih.
 class _TypeOption extends StatelessWidget {
   const _TypeOption({
     required this.type,
@@ -251,44 +262,50 @@ class _TypeOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color foreground = selected ? Colors.white : AppColors.textDark;
+
     return Material(
-      color: selected ? AppColors.primarySoft : AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      color: selected ? AppColors.primary : AppColors.surface,
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: selected ? AppColors.primary : AppColors.border,
-              width: selected ? 1.8 : 1,
+              width: selected ? 2 : 1.4,
             ),
           ),
           child: Row(
             children: [
               Icon(
                 type.icon,
-                size: 22,
-                color: selected ? AppColors.primary : AppColors.textMuted,
+                size: 26,
+                color: selected ? Colors.white : AppColors.textMuted,
               ),
               const SizedBox(width: 8),
-              Text(
-                type.label,
-                style: TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? AppColors.primary : AppColors.textDark,
+              Expanded(
+                child: Text(
+                  type.label,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: foreground,
+                    height: 1.2,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 6),
               Icon(
                 selected
                     ? Icons.check_circle_rounded
                     : Icons.circle_outlined,
-                size: 20,
-                color: selected ? AppColors.primary : AppColors.textMuted,
+                size: 24,
+                color: selected ? Colors.white : AppColors.textMuted,
               ),
             ],
           ),

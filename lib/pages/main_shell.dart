@@ -54,10 +54,18 @@ class _MainShellState extends State<MainShell> {
   }
 
   /// Pengguna menyatakan bersedia membantu permintaan orang lain.
+  /// Satu pengguna hanya dihitung sekali dan bantuan selesai tidak menerima
+  /// kesediaan baru.
   void _helpRequest(HelpRequest request) {
+    if (request.status == HelpStatus.done ||
+        request.helpedByMe ||
+        request.isMine) {
+      return;
+    }
     setState(() {
-      request.status = HelpStatus.inProgress;
       request.helpedByMe = true;
+      request.helperCount += 1;
+      request.status = HelpStatus.inProgress;
     });
   }
 
@@ -85,7 +93,6 @@ class _MainShellState extends State<MainShell> {
           request: request,
           onHelp: () => _helpRequest(request),
           onFinish: () => _finishRequest(request),
-          onOpenActivity: () => _switchTab(2),
         ),
       ),
     );
@@ -118,31 +125,32 @@ class _MainShellState extends State<MainShell> {
         type: BottomNavigationBarType.fixed,
         backgroundColor: AppColors.sage,
         selectedItemColor: AppColors.primary,
-        unselectedItemColor: AppColors.textMuted,
-        selectedFontSize: 12.5,
-        unselectedFontSize: 12,
+        unselectedItemColor: AppColors.navInactive,
+        iconSize: 26,
+        selectedFontSize: 14,
+        unselectedFontSize: 14,
         selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w800),
         unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
         elevation: 0,
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home_rounded),
+            icon: Icon(Icons.home_outlined, size: 26),
+            activeIcon: Icon(Icons.home_rounded, size: 28),
             label: 'Beranda',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.volunteer_activism_outlined),
-            activeIcon: Icon(Icons.volunteer_activism_rounded),
+            icon: Icon(Icons.volunteer_activism_outlined, size: 26),
+            activeIcon: Icon(Icons.volunteer_activism_rounded, size: 28),
             label: 'Bantuan',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.assignment_outlined),
-            activeIcon: Icon(Icons.assignment_rounded),
+            icon: Icon(Icons.assignment_outlined, size: 26),
+            activeIcon: Icon(Icons.assignment_rounded, size: 28),
             label: 'Aktivitas',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline_rounded),
-            activeIcon: Icon(Icons.person_rounded),
+            icon: Icon(Icons.person_outline_rounded, size: 26),
+            activeIcon: Icon(Icons.person_rounded, size: 28),
             label: 'Profil',
           ),
         ],

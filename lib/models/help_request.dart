@@ -39,6 +39,7 @@ class HelpRequest {
     this.status = HelpStatus.waiting,
     this.isMine = false,
     this.helpedByMe = false,
+    this.helperCount = 0,
   });
 
   final int id;
@@ -49,10 +50,20 @@ class HelpRequest {
   final String requester;
   final String timeLabel;
 
-  /// Status dan relawan diubah saat pengguna berinteraksi.
+  /// Status, jumlah relawan, dan status bantuan pengguna diubah saat interaksi.
   HelpStatus status;
+
+  /// True jika pengguna aplikasi sudah bersedia membantu permintaan ini.
   bool helpedByMe;
+
+  /// Jumlah orang yang bersedia membantu (termasuk pengguna ini).
+  int helperCount;
 
   /// True jika permintaan ini dibuat oleh pengguna aplikasi.
   final bool isMine;
+
+  /// Kalimat jumlah orang yang bersedia membantu untuk halaman detail.
+  String get helperLabel => helperCount == 0
+      ? 'Belum ada yang bersedia membantu.'
+      : '$helperCount orang bersedia membantu.';
 }

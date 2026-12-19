@@ -29,22 +29,28 @@ class ActivityPage extends StatelessWidget {
         const Text(
           'Aktivitas',
           style: TextStyle(
-            fontSize: 21,
+            fontSize: 22,
             fontWeight: FontWeight.w800,
             color: AppColors.textDark,
+            height: 1.25,
           ),
         ),
         const SizedBox(height: 4),
         const Text(
           'Pantau permintaan dan bantuan yang Anda berikan.',
-          style: TextStyle(fontSize: 14, color: AppColors.textMuted),
+          style: TextStyle(
+            fontSize: 16,
+            color: AppColors.textMuted,
+            height: 1.4,
+          ),
         ),
         const SizedBox(height: 18),
 
         // Permintaan milik pengguna
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionLabel('Permintaan Saya'),
+            const Flexible(child: SectionLabel('Permintaan Saya')),
             const SizedBox(width: 8),
             _CountPill(count: mine.length),
           ],
@@ -53,7 +59,7 @@ class ActivityPage extends StatelessWidget {
         if (mine.isEmpty)
           const _EmptyCard(
             text:
-                'Belum ada permintaan. Tekan "Minta Bantuan" di Beranda untuk membuat permintaan.',
+                'Belum ada permintaan. Tekan "SAYA BUTUH BANTUAN" di Beranda untuk membuat permintaan.',
           )
         else
           for (final request in mine)
@@ -72,8 +78,11 @@ class ActivityPage extends StatelessWidget {
 
         // Bantuan yang diberikan pengguna
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionLabel('Bantuan yang Saya Berikan'),
+            const Flexible(
+              child: SectionLabel('Bantuan yang Saya Berikan'),
+            ),
             const SizedBox(width: 8),
             _CountPill(count: helped.length),
           ],
@@ -82,7 +91,7 @@ class ActivityPage extends StatelessWidget {
         if (helped.isEmpty)
           const _EmptyCard(
             text:
-                'Belum ada bantuan yang Anda berikan. Buka daftar Bantuan dan pilih "Saya Bersedia Membantu".',
+                'Belum ada bantuan yang Anda berikan. Buka menu Bantuan dan pilih "Saya Bersedia Membantu".',
           )
         else
           for (final request in helped)
@@ -110,7 +119,7 @@ class _CountPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.primarySoft,
         borderRadius: BorderRadius.circular(20),
@@ -118,9 +127,10 @@ class _CountPill extends StatelessWidget {
       child: Text(
         '$count',
         style: const TextStyle(
-          fontSize: 12,
+          fontSize: 14,
           fontWeight: FontWeight.w800,
           color: AppColors.primary,
+          height: 1.2,
         ),
       ),
     );
@@ -145,7 +155,7 @@ class _EmptyCard extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(
-          fontSize: 14,
+          fontSize: 16,
           color: AppColors.textMuted,
           height: 1.45,
         ),

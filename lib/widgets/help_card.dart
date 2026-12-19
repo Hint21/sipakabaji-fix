@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/help_request.dart';
 import '../theme/app_theme.dart';
 
-/// Badge kecil untuk menampilkan status bantuan.
+/// Badge kecil untuk menampilkan status bantuan (teks minimal 14 px).
 class StatusBadge extends StatelessWidget {
   const StatusBadge(this.status, {super.key});
 
@@ -18,7 +18,7 @@ class StatusBadge extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(20),
@@ -26,9 +26,10 @@ class StatusBadge extends StatelessWidget {
       child: Text(
         status.label,
         style: TextStyle(
-          fontSize: 12,
+          fontSize: 14,
           fontWeight: FontWeight.w700,
           color: foreground,
+          height: 1.2,
         ),
       ),
     );
@@ -44,7 +45,7 @@ class TypeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.primarySoft,
         borderRadius: BorderRadius.circular(20),
@@ -52,14 +53,15 @@ class TypeChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(type.icon, size: 14, color: AppColors.primary),
-          const SizedBox(width: 4),
+          Icon(type.icon, size: 17, color: AppColors.primary),
+          const SizedBox(width: 5),
           Text(
             type.label,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppColors.primary,
+              height: 1.2,
             ),
           ),
         ],
@@ -68,81 +70,33 @@ class TypeChip extends StatelessWidget {
   }
 }
 
-/// Kartu permintaan bantuan untuk daftar mendatar di Beranda.
-class RecentHelpCard extends StatelessWidget {
-  const RecentHelpCard({super.key, required this.request, required this.onTap});
+/// Baris chip jenis bantuan di kiri dan badge status di kanan.
+/// Badge tetap rapi (membungkus ke baris baru) saat teks diperbesar.
+class _TypeAndStatusRow extends StatelessWidget {
+  const _TypeAndStatusRow({required this.type, required this.status});
 
-  final HelpRequest request;
-  final VoidCallback onTap;
+  final HelpType type;
+  final HelpStatus status;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 172,
-      child: Card(
-        margin: EdgeInsets.zero,
-        elevation: 0,
-        color: AppColors.surface,
-        surfaceTintColor: Colors.transparent,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.border),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TypeChip(request.type),
-                const SizedBox(height: 10),
-                Text(
-                  request.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textDark,
-                    height: 1.3,
-                  ),
-                ),
-                const Spacer(),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.place_outlined,
-                      size: 14,
-                      color: AppColors.textMuted,
-                    ),
-                    const SizedBox(width: 3),
-                    Expanded(
-                      child: Text(
-                        request.location,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                StatusBadge(request.status),
-              ],
-            ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TypeChip(type),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: StatusBadge(status),
           ),
         ),
-      ),
+      ],
     );
   }
 }
 
-/// Kartu permintaan bantuan untuk daftar menurun (Beranda dan halaman Bantuan).
+/// Kartu permintaan bantuan selebar layar untuk Beranda dan halaman Bantuan.
 class HelpListCard extends StatelessWidget {
   const HelpListCard({super.key, required this.request, required this.onTap});
 
@@ -168,25 +122,12 @@ class HelpListCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  TypeChip(request.type),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: StatusBadge(request.status),
-                    ),
-                  ),
-                ],
-              ),
+              _TypeAndStatusRow(type: request.type, status: request.status),
               const SizedBox(height: 12),
               Text(
                 request.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 16.5,
+                  fontSize: 17.5,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textDark,
                   height: 1.3,
@@ -194,27 +135,34 @@ class HelpListCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.place_outlined,
-                    size: 17,
-                    color: AppColors.textMuted,
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.place_outlined,
+                      size: 20,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       request.location,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 16,
                         color: AppColors.textMuted,
+                        height: 1.35,
                       ),
                     ),
                   ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.textMuted,
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 24,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ],
               ),
@@ -269,83 +217,78 @@ class ActivityCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  TypeChip(request.type),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: StatusBadge(request.status),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
+              _TypeAndStatusRow(type: request.type, status: request.status),
+              const SizedBox(height: 12),
               Text(
                 request.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textDark,
                   height: 1.3,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.place_outlined,
-                    size: 15,
-                    color: AppColors.textMuted,
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.place_outlined,
+                      size: 18,
+                      color: AppColors.textMuted,
+                    ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       request.location,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 16,
                         color: AppColors.textMuted,
+                        height: 1.35,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.person_outline_rounded,
-                    size: 15,
-                    color: AppColors.textMuted,
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.person_outline_rounded,
+                      size: 18,
+                      color: AppColors.textMuted,
+                    ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       roleLabel,
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textMuted,
+                        height: 1.35,
                       ),
                     ),
                   ),
                 ],
               ),
               if (onFinish != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () => _handleFinish(context),
-                    icon: const Icon(Icons.check_circle_outline_rounded),
+                    icon: const Icon(Icons.check_circle_outline_rounded, size: 22),
                     label: const Text('Tandai Selesai'),
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(46),
+                      minimumSize: const Size.fromHeight(52),
                     ),
                   ),
                 ),
@@ -366,7 +309,7 @@ Future<bool> showFinishConfirmDialog(BuildContext context) async {
       icon: const Icon(
         Icons.check_circle_outline_rounded,
         color: AppColors.primary,
-        size: 36,
+        size: 40,
       ),
       title: const Text('Tandai Selesai?'),
       content: const Text(

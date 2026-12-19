@@ -5,20 +5,19 @@ import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/help_card.dart';
 
-/// Halaman Detail Bantuan: informasi lengkap dan tombol kesediaan membantu.
+/// Halaman Detail Bantuan: informasi lengkap, jumlah orang yang bersedia
+/// membantu, dan tombol tindakan utama.
 class RequestDetailPage extends StatefulWidget {
   const RequestDetailPage({
     super.key,
     required this.request,
     required this.onHelp,
     required this.onFinish,
-    required this.onOpenActivity,
   });
 
   final HelpRequest request;
   final VoidCallback onHelp;
   final VoidCallback onFinish;
-  final VoidCallback onOpenActivity;
 
   @override
   State<RequestDetailPage> createState() => _RequestDetailPageState();
@@ -27,51 +26,64 @@ class RequestDetailPage extends StatefulWidget {
 class _RequestDetailPageState extends State<RequestDetailPage> {
   HelpRequest get request => widget.request;
 
-  Future<void> _offerHelp() async {
-    // Status langsung diperbarui, lalu dialog terima kasih ditampilkan.
-    widget.onHelp();
-    setState(() {});
+  /// Konfirmasi dulu, baru mencatat kesediaan membantu.
+  Future<void> _askToHelp() async {
+    if (request.status == HelpStatus.done ||
+        request.helpedByMe ||
+        request.isMine) {
+      return;
+    }
 
-    await showDialog<void>(
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         icon: const Icon(
           Icons.volunteer_activism_rounded,
           color: AppColors.primary,
-          size: 36,
+          size: 40,
         ),
-        title: const Text('Terima Kasih!'),
-        content: const Text(
-          'Kesediaan Anda sudah tercatat. Status permintaan ini sekarang '
-          'menjadi "Sedang Dibantu".',
+        title: const Text('Bersedia Membantu?'),
+        content: Text(
+          'Anda akan tercatat sebagai orang yang bersedia membantu '
+          '"${request.title}".',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Tutup'),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
           ),
           FilledButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              Navigator.pop(context);
-              widget.onOpenActivity();
-            },
-            child: const Text('Lihat Aktivitas'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Ya, Saya Bersedia'),
           ),
         ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    widget.onHelp();
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Terima kasih! Anda tercatat bersedia membantu.',
+          style: TextStyle(fontSize: 15),
+        ),
       ),
     );
   }
 
   Future<void> _finishHelp() async {
     final confirmed = await showFinishConfirmDialog(context);
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
     widget.onFinish();
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    final hasDescription = request.description.trim().isNotEmpty;
+
     return Scaffold(
       appBar: const SipakabajiAppBar(title: 'Detail Bantuan'),
       body: SingleChildScrollView(
@@ -80,6 +92,7 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TypeChip(request.type),
                 const SizedBox(width: 8),
@@ -105,8 +118,8 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
             Row(
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 48,
+                  height: 48,
                   decoration: const BoxDecoration(
                     color: AppColors.primarySoft,
                     shape: BoxShape.circle,
@@ -114,6 +127,7 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
                   child: const Icon(
                     Icons.person_outline_rounded,
                     color: AppColors.primary,
+                    size: 26,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -124,7 +138,7 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
                       const Text(
                         'Diajukan oleh',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 14,
                           color: AppColors.textMuted,
                         ),
                       ),
@@ -132,24 +146,74 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
                       Text(
                         request.requester,
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textDark,
+                          height: 1.3,
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   request.timeLabel,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     color: AppColors.textMuted,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
+
+            // Jumlah orang yang bersedia membantu
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.groups_outlined,
+                    color: AppColors.primary,
+                    size: 30,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          request.helperLabel,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                            height: 1.3,
+                          ),
+                        ),
+                        if (request.helpedByMe) ...[
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Anda termasuk di dalamnya.',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: AppColors.primary,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
 
             // Jenis bantuan
             const _DetailLabel('Jenis Bantuan'),
@@ -163,8 +227,8 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
               child: Row(
                 children: [
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
                       color: AppColors.primarySoft,
                       borderRadius: BorderRadius.circular(12),
@@ -172,7 +236,7 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
                     child: Icon(
                       request.type.icon,
                       color: AppColors.primary,
-                      size: 22,
+                      size: 26,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -183,7 +247,7 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
                         Text(
                           request.type.label,
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 17,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textDark,
                           ),
@@ -192,8 +256,9 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
                         Text(
                           request.type.description,
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 14.5,
                             color: AppColors.textMuted,
+                            height: 1.35,
                           ),
                         ),
                       ],
@@ -207,10 +272,12 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
             // Deskripsi
             const _DetailLabel('Deskripsi Kebutuhan'),
             Text(
-              request.description,
-              style: const TextStyle(
-                fontSize: 15.5,
-                color: AppColors.textDark,
+              hasDescription
+                  ? request.description
+                  : 'Belum ada deskripsi tambahan dari pemohon.',
+              style: TextStyle(
+                fontSize: 17,
+                color: hasDescription ? AppColors.textDark : AppColors.textMuted,
                 height: 1.55,
               ),
             ),
@@ -228,17 +295,20 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.place_outlined,
-                    color: AppColors.primary,
-                    size: 22,
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.place_outlined,
+                      color: AppColors.primary,
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       request.location,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 16.5,
                         color: AppColors.textDark,
                         height: 1.4,
                       ),
@@ -258,7 +328,7 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
   }
 
   Widget _buildBottomAction() {
-    // Bantuan sudah selesai.
+    // Bantuan sudah selesai: tidak menerima kesediaan baru.
     if (request.status == HelpStatus.done) {
       return const _InfoBanner(
         icon: Icons.check_circle_rounded,
@@ -281,31 +351,43 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
       }
       return ElevatedButton.icon(
         onPressed: _finishHelp,
-        icon: const Icon(Icons.check_circle_outline_rounded),
+        icon: const Icon(Icons.check_circle_outline_rounded, size: 24),
         label: const Text('Tandai Selesai'),
       );
     }
 
-    // Permintaan orang lain.
-    if (request.status == HelpStatus.waiting) {
-      return ElevatedButton.icon(
-        onPressed: _offerHelp,
-        icon: const Icon(Icons.volunteer_activism_outlined),
-        label: const Text('Saya Bersedia Membantu'),
-      );
-    }
+    // Pengguna sudah tercatat bersedia membantu: tidak bisa dihitung ulang.
     if (request.helpedByMe) {
-      return ElevatedButton.icon(
-        onPressed: _finishHelp,
-        icon: const Icon(Icons.check_circle_outline_rounded),
-        label: const Text('Tandai Selesai'),
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _InfoBanner(
+            icon: Icons.check_circle_rounded,
+            text: 'Anda sudah bersedia membantu permintaan ini.',
+            background: AppColors.doneBg,
+            foreground: AppColors.doneText,
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _finishHelp,
+              icon: const Icon(Icons.task_alt_rounded, size: 24),
+              label: const Text('Tandai Selesai'),
+            ),
+          ),
+        ],
       );
     }
-    return const _InfoBanner(
-      icon: Icons.hourglass_bottom_rounded,
-      text: 'Permintaan ini sedang dibantu oleh warga lain.',
-      background: AppColors.progressBg,
-      foreground: AppColors.progressText,
+
+    // Pengguna belum membantu: tombol sesuai status permintaan.
+    final label = request.status == HelpStatus.waiting
+        ? 'Saya Bersedia Membantu'
+        : 'Saya Juga Ingin Membantu';
+    return ElevatedButton.icon(
+      onPressed: _askToHelp,
+      icon: const Icon(Icons.volunteer_activism_outlined, size: 24),
+      label: Text(label),
     );
   }
 }
@@ -322,9 +404,10 @@ class _DetailLabel extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(
-          fontSize: 13.5,
+          fontSize: 16,
           fontWeight: FontWeight.w700,
           color: AppColors.textMuted,
+          height: 1.3,
         ),
       ),
     );
@@ -347,21 +430,22 @@ class _InfoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: foreground, size: 22),
+          Icon(icon, color: foreground, size: 24),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: foreground,
                 height: 1.4,

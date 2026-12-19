@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/help_card.dart';
 
-/// Halaman Beranda: sambutan, tombol utama, dan permintaan terbaru.
+/// Halaman Beranda: sambutan, dua tombol utama, dan tiga permintaan terbaru.
 class HomePage extends StatelessWidget {
   const HomePage({
     super.key,
@@ -23,11 +23,10 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final recent = requests.take(5).toList();
-    final more = requests.skip(5).take(2).toList();
+    final recent = requests.take(3).toList();
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(bottom: 28),
       children: [
         // Sambutan
         Padding(
@@ -38,15 +37,20 @@ class HomePage extends StatelessWidget {
               Text(
                 'Halo, $currentUserName',
                 style: const TextStyle(
-                  fontSize: 22,
+                  fontSize: 23,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textDark,
+                  height: 1.25,
                 ),
               ),
               const SizedBox(height: 4),
               const Text(
                 'Mau dibantu apa hari ini?',
-                style: TextStyle(fontSize: 15, color: AppColors.textMuted),
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.textMuted,
+                  height: 1.35,
+                ),
               ),
             ],
           ),
@@ -61,9 +65,9 @@ class HomePage extends StatelessWidget {
             child: SectionLabel('Apa Yang Ingin Kamu Lakukan?'),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
-        // Kartu aksi utama
+        // Kartu aksi utama dengan dua tombol besar
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: _MainActionCard(
@@ -71,9 +75,9 @@ class HomePage extends StatelessWidget {
             onSeeRequests: onSeeAll,
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 24),
 
-        // Permintaan terbaru (daftar mendatar)
+        // Judul daftar permintaan terbaru + tombol lihat semua
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
@@ -86,64 +90,38 @@ class HomePage extends StatelessWidget {
               ),
               TextButton(
                 onPressed: onSeeAll,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  textStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
                 child: const Text('Lihat Semua'),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 170,
-          child: recent.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: Center(
-                    child: Text(
-                      'Belum ada permintaan bantuan.',
-                      style: TextStyle(color: AppColors.textMuted),
-                    ),
-                  ),
-                )
-              : ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: recent.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final request = recent[index];
-                    return RecentHelpCard(
-                      request: request,
-                      onTap: () => onOpenDetail(request),
-                    );
-                  },
-                ),
-        ),
+        const SizedBox(height: 4),
 
-        // Beberapa permintaan lain dalam bentuk baris lebar
-        if (more.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          for (final request in more)
+        // Daftar vertikal selebar layar, maksimal tiga permintaan
+        if (recent.isEmpty)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Text(
+              'Belum ada permintaan bantuan.',
+              style: TextStyle(fontSize: 16, color: AppColors.textMuted),
+            ),
+          )
+        else
+          for (final request in recent)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
               child: HelpListCard(
                 request: request,
                 onTap: () => onOpenDetail(request),
               ),
             ),
-        ],
       ],
     );
   }
 }
 
-/// Kartu besar berwarna hijau tua sebagai aksi utama di Beranda.
+/// Kartu besar berwarna hijau tua dengan dua pilihan utama:
+/// "SAYA BUTUH BANTUAN" dan "SAYA INGIN MEMBANTU".
 class _MainActionCard extends StatelessWidget {
   const _MainActionCard({
     required this.onRequestHelp,
@@ -165,24 +143,10 @@ class _MainActionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: const BoxDecoration(
-              color: Color(0x26FFFFFF),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.favorite_rounded,
-              color: AppColors.accent,
-              size: 24,
-            ),
-          ),
-          const SizedBox(height: 14),
           const Text(
             'Butuh bantuan atau ingin membantu?',
             style: TextStyle(
-              fontSize: 19,
+              fontSize: 20,
               fontWeight: FontWeight.w800,
               color: Colors.white,
               height: 1.3,
@@ -190,9 +154,9 @@ class _MainActionCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Sampaikan kebutuhan Anda, nanti warga sekitar yang akan membantu.',
+            'Pilih salah satu tombol di bawah ini.',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 16,
               color: Color(0xFFD6E4DC),
               height: 1.4,
             ),
@@ -202,28 +166,43 @@ class _MainActionCard extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: onRequestHelp,
-              icon: const Icon(Icons.campaign_outlined),
-              label: const Text('Minta Bantuan'),
+              icon: const Icon(Icons.front_hand_outlined, size: 26),
+              label: const Text('SAYA BUTUH BANTUAN'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: AppColors.primary,
+                minimumSize: const Size.fromHeight(58),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.2,
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
-            child: OutlinedButton.icon(
+            child: ElevatedButton.icon(
               onPressed: onSeeRequests,
-              icon: const Icon(Icons.list_alt_rounded),
-              label: const Text('Lihat Permintaan Bantuan'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Color(0xB3FFFFFF), width: 1.4),
-                minimumSize: const Size.fromHeight(52),
+              icon: const Icon(Icons.volunteer_activism_outlined, size: 26),
+              label: const Text('SAYA INGIN MEMBANTU'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.accent,
+                foregroundColor: AppColors.textDark,
+                minimumSize: const Size.fromHeight(58),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
                 textStyle: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.2,
                 ),
               ),
             ),

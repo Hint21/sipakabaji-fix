@@ -76,6 +76,7 @@ List<HelpRequest> buildDummyRequests() {
       requester: 'Ibu Salma (66 tahun)',
       timeLabel: '2 hari lalu',
       status: HelpStatus.inProgress,
+      helperCount: 2,
     ),
     HelpRequest(
       id: 7,
@@ -89,6 +90,7 @@ List<HelpRequest> buildDummyRequests() {
       timeLabel: '3 hari lalu',
       status: HelpStatus.inProgress,
       helpedByMe: true,
+      helperCount: 1,
     ),
     HelpRequest(
       id: 8,
@@ -102,6 +104,7 @@ List<HelpRequest> buildDummyRequests() {
       timeLabel: '1 minggu lalu',
       status: HelpStatus.done,
       helpedByMe: true,
+      helperCount: 2,
     ),
     HelpRequest(
       id: 9,
@@ -127,6 +130,7 @@ List<HelpRequest> buildDummyRequests() {
       timeLabel: 'Kemarin',
       status: HelpStatus.inProgress,
       isMine: true,
+      helperCount: 1,
     ),
   ];
 }

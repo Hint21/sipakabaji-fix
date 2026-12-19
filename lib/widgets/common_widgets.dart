@@ -24,7 +24,7 @@ class SipakabajiAppBar extends StatelessWidget implements PreferredSizeWidget {
           : Text(
               title!,
               style: const TextStyle(
-                fontSize: 19,
+                fontSize: 21,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -35,7 +35,7 @@ class SipakabajiAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// Label kecil berlatar abu-abu terang di atas setiap bagian halaman.
+/// Label bagian halaman: latar abu-abu terang, teks 16 px agar mudah dibaca.
 /// Mengikuti gaya chip judul pada referensi desain.
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key});
@@ -45,18 +45,18 @@ class SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: AppColors.chip,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         text,
         style: const TextStyle(
-          fontSize: 12.5,
+          fontSize: 16,
           fontWeight: FontWeight.w800,
           color: AppColors.textDark,
-          letterSpacing: 0.2,
+          height: 1.25,
         ),
       ),
     );

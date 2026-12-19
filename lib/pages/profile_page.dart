@@ -4,7 +4,7 @@ import '../data/dummy_data.dart';
 import '../models/help_request.dart';
 import '../theme/app_theme.dart';
 
-/// Halaman Profil: informasi pengguna contoh dan ringkasan aktivitas.
+/// Halaman Profil: informasi sederhana pengguna contoh dan ringkasan aktivitas.
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key, required this.requests});
 
@@ -21,8 +21,8 @@ class ProfilePage extends StatelessWidget {
         // Avatar inisial
         Center(
           child: Container(
-            width: 92,
-            height: 92,
+            width: 96,
+            height: 96,
             decoration: BoxDecoration(
               color: AppColors.primary,
               shape: BoxShape.circle,
@@ -32,7 +32,7 @@ class ProfilePage extends StatelessWidget {
             child: const Text(
               'AR',
               style: TextStyle(
-                fontSize: 28,
+                fontSize: 30,
                 fontWeight: FontWeight.w800,
                 color: Colors.white,
               ),
@@ -47,20 +47,27 @@ class ProfilePage extends StatelessWidget {
               fontSize: 22,
               fontWeight: FontWeight.w800,
               color: AppColors.textDark,
+              height: 1.25,
             ),
+            textAlign: TextAlign.center,
           ),
         ),
         const SizedBox(height: 4),
         const Center(
           child: Text(
             '61 tahun • Tamalanrea, Makassar',
-            style: TextStyle(fontSize: 14, color: AppColors.textMuted),
+            style: TextStyle(
+              fontSize: 16,
+              color: AppColors.textMuted,
+              height: 1.4,
+            ),
+            textAlign: TextAlign.center,
           ),
         ),
         const SizedBox(height: 10),
         Center(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
               color: AppColors.primarySoft,
               borderRadius: BorderRadius.circular(20),
@@ -68,14 +75,14 @@ class ProfilePage extends StatelessWidget {
             child: const Text(
               'Anggota Sipakabaji',
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
               ),
             ),
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 24),
 
         // Ringkasan aktivitas
         Row(
@@ -97,44 +104,7 @@ class ProfilePage extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 18),
-
-        // Informasi sederhana pengguna
-        Card(
-          margin: EdgeInsets.zero,
-          elevation: 0,
-          color: AppColors.surface,
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.border),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                const _ProfileRow(
-                  icon: Icons.phone_outlined,
-                  label: 'Nomor HP',
-                  value: '0812-3456-7890',
-                ),
-                Divider(height: 24, color: AppColors.border),
-                const _ProfileRow(
-                  icon: Icons.home_outlined,
-                  label: 'Alamat',
-                  value: 'Jl. Tamalanrea Indah, Makassar',
-                ),
-                Divider(height: 24, color: AppColors.border),
-                const _ProfileRow(
-                  icon: Icons.calendar_month_outlined,
-                  label: 'Bergabung',
-                  value: 'Maret 2025',
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
 
         Container(
           padding: const EdgeInsets.all(16),
@@ -145,14 +115,14 @@ class ProfilePage extends StatelessWidget {
           child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline_rounded, color: AppColors.primary),
+              Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 24),
               SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'Di Sipakabaji, siapa saja bisa memberi dan menerima bantuan. '
                   'Tidak perlu daftar khusus untuk membantu.',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 16,
                     color: AppColors.primary,
                     height: 1.45,
                   ),
@@ -180,7 +150,7 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -189,69 +159,28 @@ class _StatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.primary, size: 22),
+          Icon(icon, color: AppColors.primary, size: 26),
           const SizedBox(height: 8),
           Text(
             value,
             style: const TextStyle(
-              fontSize: 24,
+              fontSize: 26,
               fontWeight: FontWeight.w800,
               color: AppColors.textDark,
+              height: 1.2,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.textMuted,
+              height: 1.35,
+            ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ProfileRow extends StatelessWidget {
-  const _ProfileRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, color: AppColors.primary, size: 22),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  color: AppColors.textMuted,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textDark,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
